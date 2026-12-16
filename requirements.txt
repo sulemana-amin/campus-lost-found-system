@@ -1,0 +1,7 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Werkzeug
+pytest
+requests
+sib-api-v3-sdk

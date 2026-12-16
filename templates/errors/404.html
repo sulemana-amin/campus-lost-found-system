@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code">404</div>
+  <h1>Page not found</h1>
+  <p>The page you're looking for doesn't exist or has been removed.</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Go home</a>
+    <a class="btn btn-outline" href="{{ url_for('search') }}">Search items</a>
+  </div>
+</div>
+{% endblock %}

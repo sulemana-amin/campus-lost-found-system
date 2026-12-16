@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Campus Lost &amp; Found — Home{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-university">
+      <img src="{{ url_for('static', filename='images/usted-logo.png') }}" alt="USTED" class="hero-logo">
+    </div>
+    <h1>Campus Lost &amp; Found</h1>
+    <p>Report missing belongings, share items you have found, and help reunite people with their property.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('search') }}"><i data-lucide="search"></i> Search reports</a>
+      <a class="btn btn-secondary" href="{{ url_for('report') }}"><i data-lucide="plus-circle"></i> Report an item</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <span class="stat-number">{{ stats.total }}</span>
+      <span class="stat-label">Total Reports</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number">{{ stats.open }}</span>
+      <span class="stat-label">Open</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number">{{ stats.resolved }}</span>
+      <span class="stat-label">Resolved</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2>Recent reports</h2>
+    <a href="{{ url_for('search') }}" class="view-all">View all →</a>
+  </div>
+  <div class="cards">
+    {% for item in items %}
+    <article class="card" onclick="location.href='{{ url_for('item_detail', item_id=item.id) }}'" role="button" tabindex="0">
+      {% if item.image_filename %}
+        <img class="card-img" src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+      {% else %}
+        <div class="card-img-placeholder">
+          <i data-lucide="image" style="width:40px;height:40px;stroke-width:1.2"></i>
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="tag tag-{{ item.item_type }}">{{ item.item_type | upper }}</span>
+          <span class="card-date">{{ item.created_at.strftime('%b %d') }}</span>
+        </div>
+        <h3 class="card-title">{{ item.title }}</h3>
+        <p class="card-desc">{{ item.description | truncate(80) }}</p>
+        <div class="card-footer-info">
+          <span><i data-lucide="tag" class="inline-icon"></i> {{ item.category }}</span>
+          <span><i data-lucide="map-pin" class="inline-icon"></i> {{ item.location }}</span>
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state-block">
+    <i data-lucide="inbox" class="empty-icon"></i>
+    <p>No reports yet. <a href="{{ url_for('report') }}">Be the first to report an item.</a></p>
+  </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

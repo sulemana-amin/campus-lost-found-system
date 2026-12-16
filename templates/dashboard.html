@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+
+<div class="dashboard-header">
+  <div>
+    <h1>Your dashboard</h1>
+    <p class="subtitle">Welcome back, <strong>{{ current_user.name }}</strong>.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('report') }}"><i data-lucide="plus-circle"></i> Report an item</a>
+</div>
+
+<section>
+  <h2>Your item reports <span class="count-badge">{{ my_items | length }}</span></h2>
+  {% if my_items %}
+  <div class="cards">
+    {% for item in my_items %}
+    <article class="card">
+      {% if item.image_filename %}
+        <img class="card-img" src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+      {% else %}
+        <div class="card-img-placeholder small-placeholder">
+          <i data-lucide="image" style="width:28px;height:28px;stroke-width:1.2"></i>
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="tag tag-{{ item.item_type }}">{{ item.item_type | upper }}</span>
+          <span class="status-badge status-{{ item.status }}">{{ item.status }}</span>
+        </div>
+        <h3 class="card-title">{{ item.title }}</h3>
+        <p class="card-desc">{{ item.description | truncate(80) }}</p>
+        <p class="card-date-small">{{ item.created_at.strftime('%b %d, %Y') }}</p>
+        {% if item.claims %}
+          <p class="claims-hint">{{ item.claims | length }} claim(s) submitted</p>
+        {% endif %}
+        <div class="card-actions">
+          <a class="btn btn-sm btn-outline" href="{{ url_for('item_detail', item_id=item.id) }}"><i data-lucide="eye"></i> View</a>
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('edit_item', item_id=item.id) }}"><i data-lucide="pencil"></i> Edit</a>
+          <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" style="display:inline" onsubmit="return confirm('Delete this report?')">
+            <button class="btn btn-sm btn-danger" type="submit"><i data-lucide="trash-2"></i> Delete</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state-block">
+    <i data-lucide="clipboard-list" class="empty-icon"></i>
+    <p>You have not submitted any reports yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('report') }}">Report your first item</a>
+  </div>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Your claims <span class="count-badge">{{ my_claims | length }}</span></h2>
+  {% if my_claims %}
+  <div class="cards">
+    {% for c in my_claims %}
+    <article class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ c.item.title }}</h3>
+        <p class="card-desc">{{ c.message | truncate(80) }}</p>
+        <div class="card-meta">
+          <span class="tag tag-{{ c.item.item_type }}">{{ c.item.item_type | upper }}</span>
+          <span class="claim-status claim-{{ c.claim_status }}">{{ c.claim_status | capitalize }}</span>
+        </div>
+        <p class="card-date-small">Submitted {{ c.created_at.strftime('%b %d, %Y') }}</p>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('item_detail', item_id=c.item.id) }}"><i data-lucide="arrow-right"></i> View item</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state-block">
+    <i data-lucide="file-search" class="empty-icon"></i>
+    <p>You have not submitted any claims yet.</p>
+    <a class="btn btn-outline" href="{{ url_for('search') }}">Search for items</a>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

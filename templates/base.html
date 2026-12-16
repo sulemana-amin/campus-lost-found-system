@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}USTED Lost &amp; Found{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- Lucide icons (MIT) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="{{ url_for('index') }}">
+    <img src="{{ url_for('static', filename='images/usted-logo.png') }}" alt="USTED" class="nav-logo">
+  </a>
+  <div class="nav-links">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('search') }}"><i data-lucide="search"></i> Search</a>
+      <a href="{{ url_for('dashboard') }}"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+      <a href="{{ url_for('report') }}" class="btn-nav"><i data-lucide="plus-circle"></i> Report item</a>
+      <a href="{{ url_for('notifications') }}" class="notif-link">
+        <i data-lucide="bell"></i> Notifications
+        {% if unread_notifications > 0 %}
+          <span class="badge">{{ unread_notifications }}</span>
+        {% endif %}
+      </a>
+      {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin') }}" class="admin-link"><i data-lucide="shield-check"></i> Admin</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="logout-link"><i data-lucide="log-out"></i> Log out</a>
+    {% else %}
+      <a href="{{ url_for('search') }}"><i data-lucide="search"></i> Search</a>
+      <a href="{{ url_for('login') }}"><i data-lucide="log-in"></i> Log in</a>
+      <a href="{{ url_for('register') }}" class="btn-nav"><i data-lucide="user-plus"></i> Register</a>
+    {% endif %}
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <i data-lucide="sun"  class="icon-sun"></i>
+      <i data-lucide="moon" class="icon-moon"></i>
+    </button>
+  </div>
+</nav>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <img src="{{ url_for('static', filename='images/usted-logo.png') }}" alt="USTED" class="footer-logo">
+    <p>University of Skills Training and Entrepreneurial Development</p>
+    <p class="footer-sub">Campus Lost &amp; Found System &mdash; Student Project</p>
+  </div>
+</footer>
+
+<script>
+  // Init Lucide icons
+  lucide.createIcons();
+
+  // Dark mode toggle
+  const html = document.documentElement;
+  const btn = document.getElementById('themeToggle');
+  const saved = localStorage.getItem('theme');
+  if (saved) html.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+
+  // Auto-dismiss flash messages after 5s
+  setTimeout(() => {
+    document.querySelectorAll('.flash').forEach(el => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 400);
+    });
+  }, 5000);
+</script>
+</body>
+</html>

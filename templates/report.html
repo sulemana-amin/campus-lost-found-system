@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Report an item — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+
+<div class="form-page">
+  <h1>Report an item</h1>
+  <p class="form-subtitle">Fill in the details below to help others identify and return this item.</p>
+
+  <form method="post" class="form" enctype="multipart/form-data">
+    <label>
+      Report type
+      <select name="item_type" required>
+        <option value="" disabled selected>Select one…</option>
+        <option value="lost">I lost an item</option>
+        <option value="found">I found an item</option>
+      </select>
+    </label>
+
+    <label>
+      Item title
+      <input name="title" placeholder="e.g. Blue North Face backpack" required maxlength="120">
+    </label>
+
+    <label>
+      Description
+      <textarea name="description" placeholder="Describe the item in detail — colour, brand, distinguishing features…" required rows="4"></textarea>
+    </label>
+
+    <div class="form-row">
+      <label>
+        Category
+        <select name="category" required>
+          <option value="" disabled selected>Select a category…</option>
+          {% for c in categories %}
+            <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        Location
+        <select name="location" required>
+          <option value="" disabled selected>Select a location…</option>
+          {% for l in locations %}
+            <option value="{{ l }}">{{ l }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label>
+      Photo <span class="optional">(optional, max 5 MB)</span>
+      <input type="file" name="image" accept="image/*" id="imageInput">
+      <div class="image-preview-wrapper" id="imagePreview" hidden>
+        <img id="previewImg" src="" alt="Preview">
+        <button type="button" class="remove-image" id="removeImage">Remove photo</button>
+      </div>
+    </label>
+
+    <button class="btn btn-primary btn-submit" type="submit">Submit report</button>
+  </form>
+</div>
+
+<script>
+  const input = document.getElementById('imageInput');
+  const preview = document.getElementById('imagePreview');
+  const previewImg = document.getElementById('previewImg');
+  const removeBtn = document.getElementById('removeImage');
+
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      preview.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  removeBtn.addEventListener('click', () => {
+    input.value = '';
+    preview.hidden = true;
+    previewImg.src = '';
+  });
+</script>
+{% endblock %}

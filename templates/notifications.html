@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+
+<h1>Notifications</h1>
+<p class="subtitle">All notifications are marked as read when you visit this page.</p>
+
+{% if notes %}
+  <div class="notif-list">
+    {% for n in notes %}
+    <article class="notif-card {% if not n.is_read %}notif-unread{% endif %}">
+      <div class="notif-icon">
+        {% if 'approved' in n.message %}
+          <i data-lucide="check-circle" class="notif-icon-svg approved"></i>
+        {% elif 'rejected' in n.message %}
+          <i data-lucide="x-circle" class="notif-icon-svg rejected"></i>
+        {% elif 'claim' in n.message %}
+          <i data-lucide="file-text" class="notif-icon-svg claim"></i>
+        {% else %}
+          <i data-lucide="bell" class="notif-icon-svg"></i>
+        {% endif %}
+      </div>
+      <div class="notif-body">
+        <p>{{ n.message }}</p>
+        <small class="notif-time">{{ n.created_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+      </div>
+      {% if not n.is_read %}
+        <span class="unread-dot" title="Unread"></span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state-block">
+    <i data-lucide="bell-off" class="empty-icon"></i>
+    <p>No notifications yet.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

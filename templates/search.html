@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Search — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+
+<h1>Search item reports</h1>
+
+<form method="get" class="search-form">
+  <div class="search-row">
+    <input class="search-input" name="q" value="{{ q }}" placeholder="Search by title, description, category or location…" aria-label="Search">
+    <select name="type" aria-label="Report type">
+      <option value="">All types</option>
+      <option value="lost"  {% if item_type == 'lost'  %}selected{% endif %}>Lost</option>
+      <option value="found" {% if item_type == 'found' %}selected{% endif %}>Found</option>
+    </select>
+  </div>
+  <div class="search-row search-filters">
+    <select name="category" aria-label="Category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {% if category_filter == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select name="location" aria-label="Location">
+      <option value="">All locations</option>
+      {% for l in locations %}
+        <option value="{{ l }}" {% if location_filter == l %}selected{% endif %}>{{ l }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Search</button>
+    {% if q or item_type or category_filter or location_filter %}
+      <a class="btn btn-outline" href="{{ url_for('search') }}"><i data-lucide="x"></i> Clear filters</a>
+    {% endif %}
+  </div>
+</form>
+
+<p class="result-count">
+  {% if pagination.total == 0 %}
+    No results found.
+  {% elif pagination.total == 1 %}
+    1 result
+  {% else %}
+    {{ pagination.total }} results
+  {% endif %}
+  {% if q %} for <strong>"{{ q }}"</strong>{% endif %}
+</p>
+
+<div class="cards">
+  {% for item in items %}
+  <article class="card" onclick="location.href='{{ url_for('item_detail', item_id=item.id) }}'" role="button" tabindex="0">
+    {% if item.image_filename %}
+      <img class="card-img" src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+    {% else %}
+      <div class="card-img-placeholder">
+        <i data-lucide="image" style="width:40px;height:40px;stroke-width:1.2"></i>
+      </div>
+    {% endif %}
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="tag tag-{{ item.item_type }}">{{ item.item_type | upper }}</span>
+        <span class="card-date">{{ item.created_at.strftime('%b %d, %Y') }}</span>
+      </div>
+      <h3 class="card-title">{{ item.title }}</h3>
+      <p class="card-desc">{{ item.description | truncate(80) }}</p>
+      <div class="card-footer-info">
+        <span><i data-lucide="tag" class="inline-icon"></i> {{ item.category }}</span>
+        <span><i data-lucide="map-pin" class="inline-icon"></i> {{ item.location }}</span>
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state-block">
+    <i data-lucide="search-x" class="empty-icon"></i>
+    <p>No matching reports found.</p>
+    <a class="btn btn-primary" href="{{ url_for('report') }}">Report this item</a>
+  </div>
+  {% endfor %}
+</div>
+
+{# Pagination #}
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Page navigation">
+  {% if pagination.has_prev %}
+    <a class="page-btn" href="{{ url_for('search', q=q, type=item_type, category=category_filter, location=location_filter, page=pagination.prev_num) }}"><i data-lucide="chevron-left" class="inline-icon"></i> Prev</a>
+  {% else %}
+    <span class="page-btn disabled"><i data-lucide="chevron-left" class="inline-icon"></i> Prev</span>
+  {% endif %}
+
+  {% for p in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+    {% if p %}
+      <a class="page-btn {% if p == pagination.page %}active{% endif %}"
+         href="{{ url_for('search', q=q, type=item_type, category=category_filter, location=location_filter, page=p) }}">{{ p }}</a>
+    {% else %}
+      <span class="page-btn disabled">…</span>
+    {% endif %}
+  {% endfor %}
+
+  {% if pagination.has_next %}
+    <a class="page-btn" href="{{ url_for('search', q=q, type=item_type, category=category_filter, location=location_filter, page=pagination.next_num) }}">Next <i data-lucide="chevron-right" class="inline-icon"></i></a>
+  {% else %}
+    <span class="page-btn disabled">Next <i data-lucide="chevron-right" class="inline-icon"></i></span>
+  {% endif %}
+</nav>
+{% endif %}
+
+{% endblock %}

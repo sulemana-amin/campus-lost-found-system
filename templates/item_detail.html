@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+
+<div class="detail-container">
+  <div class="detail-sidebar">
+    {% if item.image_filename %}
+      <img class="detail-image" src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+    {% else %}
+      <div class="detail-image-placeholder">
+        <i data-lucide="image" style="width:80px;height:80px;stroke-width:1"></i>
+        <p>No photo</p>
+      </div>
+    {% endif %}
+    
+    <div class="detail-info-box">
+      <h3>Report details</h3>
+      <dl class="info-list">
+        <dt>Category</dt>
+        <dd>{{ item.category }}</dd>
+        <dt>Location</dt>
+        <dd>{{ item.location }}</dd>
+        <dt>Type</dt>
+        <dd><span class="tag tag-{{ item.item_type }}">{{ item.item_type | upper }}</span></dd>
+        <dt>Status</dt>
+        <dd><span class="status-{{ item.status }}">{{ item.status | capitalize }}</span></dd>
+        <dt>Reported by</dt>
+        <dd>{{ item.reporter.name }}</dd>
+        <dt>Reported on</dt>
+        <dd>{{ item.created_at.strftime('%B %d, %Y at %I:%M %p') }}</dd>
+      </dl>
+    </div>
+
+    {% if current_user.is_authenticated and item.user_id == current_user.id %}
+    <div class="detail-actions">
+      <a class="btn btn-secondary btn-block" href="{{ url_for('edit_item', item_id=item.id) }}"><i data-lucide="pencil"></i> Edit report</a>
+      <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" onsubmit="return confirm('Are you sure you want to delete this report?')">
+        <button class="btn btn-danger btn-block" type="submit"><i data-lucide="trash-2"></i> Delete report</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="detail-main">
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">Home</a> / 
+      <a href="{{ url_for('search') }}">Search</a> / 
+      <span>{{ item.title }}</span>
+    </div>
+
+    <h1 class="detail-title">{{ item.title }}</h1>
+    
+    <p class="detail-description">{{ item.description }}</p>
+
+    {% if item.status == 'open' and current_user.is_authenticated and item.user_id != current_user.id %}
+      <div class="claim-section">
+        <h2>Submit a claim</h2>
+        {% if existing_claim %}
+          <div class="alert alert-info">
+            <p><strong>You have already submitted a claim for this item.</strong></p>
+            <p>Claim status: <strong>{{ existing_claim.claim_status | capitalize }}</strong></p>
+            <p class="small">Submitted on {{ existing_claim.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+          </div>
+        {% else %}
+          <form method="post" action="{{ url_for('claim', item_id=item.id) }}" class="claim-form">
+            <label>
+              <span>Explain how you can identify this item or its owner</span>
+              <textarea name="message" minlength="10" required placeholder="Describe the item in detail, provide any identifying features or proof of ownership…" rows="6"></textarea>
+            </label>
+            <button class="btn btn-primary" type="submit">Submit claim</button>
+          </form>
+        {% endif %}
+      </div>
+    {% elif item.status == 'resolved' %}
+      <div class="alert alert-success">
+        <strong><i data-lucide="check-circle" class="inline-icon"></i> This item has been resolved.</strong>
+      </div>
+    {% elif not current_user.is_authenticated %}
+      <div class="alert alert-info">
+        <p><a href="{{ url_for('login') }}">Log in</a> or <a href="{{ url_for('register') }}">register</a> to submit a claim for this item.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

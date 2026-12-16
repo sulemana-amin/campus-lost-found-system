@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Edit Report — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+
+<div class="form-page">
+  <h1>Edit report</h1>
+  <p class="form-subtitle">Update the details for <strong>{{ item.title }}</strong>.</p>
+
+  <form method="post" class="form" enctype="multipart/form-data">
+    <label>
+      Report type
+      <select name="item_type" required>
+        <option value="lost"  {% if item.item_type == 'lost'  %}selected{% endif %}>I lost an item</option>
+        <option value="found" {% if item.item_type == 'found' %}selected{% endif %}>I found an item</option>
+      </select>
+    </label>
+
+    <label>
+      Item title
+      <input name="title" value="{{ item.title }}" required maxlength="120">
+    </label>
+
+    <label>
+      Description
+      <textarea name="description" required rows="4">{{ item.description }}</textarea>
+    </label>
+
+    <div class="form-row">
+      <label>
+        Category
+        <select name="category" required>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if item.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        Location
+        <select name="location" required>
+          {% for l in locations %}
+            <option value="{{ l }}" {% if item.location == l %}selected{% endif %}>{{ l }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label>
+      Replace photo <span class="optional">(optional, max 5 MB)</span>
+      {% if item.image_filename %}
+        <div class="current-image">
+          <p class="small">Current photo:</p>
+          <img class="edit-current-img" src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+        </div>
+      {% endif %}
+      <input type="file" name="image" accept="image/*" id="imageInput">
+      <div class="image-preview-wrapper" id="imagePreview" hidden>
+        <p class="small">New photo:</p>
+        <img id="previewImg" src="" alt="Preview">
+        <button type="button" class="remove-image" id="removeImage">Remove</button>
+      </div>
+    </label>
+
+    <div class="form-buttons">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <a class="btn btn-outline" href="{{ url_for('item_detail', item_id=item.id) }}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  const input = document.getElementById('imageInput');
+  const preview = document.getElementById('imagePreview');
+  const previewImg = document.getElementById('previewImg');
+  const removeBtn = document.getElementById('removeImage');
+
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      preview.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  removeBtn.addEventListener('click', () => {
+    input.value = '';
+    preview.hidden = true;
+    previewImg.src = '';
+  });
+</script>
+{% endblock %}

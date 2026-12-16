@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Campus Lost &amp; Found{% endblock %}
+{% block content %}
+
+<h1>Administrator panel</h1>
+
+<div class="stats-row">
+  <div class="stat-card"><span class="stat-number">{{ stats.users }}</span><span class="stat-label">Users</span></div>
+  <div class="stat-card"><span class="stat-number">{{ stats.items }}</span><span class="stat-label">Total items</span></div>
+  <div class="stat-card"><span class="stat-number">{{ stats.open }}</span><span class="stat-label">Open</span></div>
+  <div class="stat-card"><span class="stat-number">{{ stats.resolved }}</span><span class="stat-label">Resolved</span></div>
+  <div class="stat-card"><span class="stat-number">{{ stats.pending_claims }}</span><span class="stat-label">Pending claims</span></div>
+</div>
+
+<section>
+  <h2>Claims review</h2>
+  {% if claims %}
+    {% set pending = claims | selectattr('claim_status', 'equalto', 'pending') | list %}
+    {% if pending %}
+      <h3 class="subsection-title">Pending ({{ pending | length }})</h3>
+      {% for c in pending %}
+      <article class="card admin-claim-card">
+        <div class="admin-claim-info">
+          <h4><a href="{{ url_for('item_detail', item_id=c.item.id) }}">{{ c.item.title }}</a></h4>
+          <p class="small">Claimed by <strong>{{ c.claimant.name }}</strong> · {{ c.created_at.strftime('%b %d, %Y at %H:%M') }}</p>
+          <p class="claim-message">{{ c.message }}</p>
+        </div>
+        <div class="admin-claim-actions">
+          <form method="post" action="{{ url_for('review_claim', claim_id=c.id, decision='approved') }}">
+          <button class="btn btn-primary btn-sm"><i data-lucide="check"></i> Approve</button>
+          </form>
+          <form method="post" action="{{ url_for('review_claim', claim_id=c.id, decision='rejected') }}">
+          <button class="btn btn-danger btn-sm"><i data-lucide="x"></i> Reject</button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    {% else %}
+      <p class="muted">No pending claims.</p>
+    {% endif %}
+
+    {% set reviewed = claims | rejectattr('claim_status', 'equalto', 'pending') | list %}
+    {% if reviewed %}
+      <h3 class="subsection-title" style="margin-top:2rem">Reviewed claims ({{ reviewed | length }})</h3>
+      {% for c in reviewed %}
+      <article class="card admin-claim-card reviewed">
+        <div class="admin-claim-info">
+          <h4><a href="{{ url_for('item_detail', item_id=c.item.id) }}">{{ c.item.title }}</a></h4>
+          <p class="small">Claimed by <strong>{{ c.claimant.name }}</strong> · {{ c.created_at.strftime('%b %d, %Y') }}</p>
+          <p class="claim-message muted">{{ c.message | truncate(100) }}</p>
+        </div>
+        <span class="claim-status claim-{{ c.claim_status }}">{{ c.claim_status | capitalize }}</span>
+      </article>
+      {% endfor %}
+    {% endif %}
+  {% else %}
+    <p class="muted">No claims submitted yet.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>All reports</h2>
+  {% if items %}
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Reporter</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></td>
+          <td><span class="tag tag-{{ item.item_type }}">{{ item.item_type | upper }}</span></td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.location }}</td>
+          <td><span class="status-{{ item.status }}">{{ item.status }}</span></td>
+          <td>{{ item.reporter.name }}</td>
+          <td>{{ item.created_at.strftime('%b %d, %Y') }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_delete_item', item_id=item.id) }}" onsubmit="return confirm('Delete this item and all its claims?')">
+              <button class="btn btn-sm btn-danger"><i data-lucide="trash-2"></i> Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No reports yet.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>User management</h2>
+  {% if users %}
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Joined</th>
+          <th>Reports</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr {% if user.id == current_user.id %}class="current-user-row"{% endif %}>
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>
+          </td>
+          <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+          <td>{{ user.items | length }}</td>
+          <td class="action-cell">
+            {% if user.id != current_user.id %}
+              <form method="post" action="{{ url_for('toggle_user_role', user_id=user.id) }}" style="display:inline">
+                <button class="btn btn-sm btn-secondary">
+                  {% if user.role == 'admin' %}<i data-lucide="user"></i> Make student{% else %}<i data-lucide="shield"></i> Make admin{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" style="display:inline" onsubmit="return confirm('Delete this user and all their data?')">
+                <button class="btn btn-sm btn-danger"><i data-lucide="user-x"></i> Delete</button>
+              </form>
+            {% else %}
+              <span class="muted small">(You)</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No users yet.</p>
+  {% endif %}
+</section>
+
+{% endblock %}
