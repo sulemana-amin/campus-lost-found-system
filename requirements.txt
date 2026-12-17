@@ -5,3 +5,4 @@ Werkzeug
 pytest
 requests
 sib-api-v3-sdk
+gunicorn
